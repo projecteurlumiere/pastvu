@@ -12,7 +12,7 @@ Install the gem and add to the application's Gemfile by executing:
 
 or add the following line to the Gemfile manually
 
-    # gem "pastvu"
+    gem "pastvu"
 
 If bundler is not being used to manage dependencies, install the gem by executing:
 
@@ -27,6 +27,19 @@ require "pastvu"
 ## Usage
 
 Refer to [PastVu API documentation](https://docs.pastvu.com/en/dev/api) for available interactions, parameters, parameter types and response examples.
+
+The gem wraps four PastVu API methods:
+
+| PastVu API method | Ruby method | Return value |
+| --- | --- | --- |
+| `photo.giveForPage` | `Pastvu.photo_info(cid)` | `InformationResponse` |
+| `photo.giveForPage` | `Pastvu.photo(cid)` | `Photo` |
+| `comment.giveForObj` | `Pastvu.comments(cid)` | `CommentCollection` |
+| `photo.giveNearestPhotos` | `Pastvu.nearest_photos(geo: ...)` | `PhotoCollection` |
+| `photo.getByBounds` | `Pastvu.by_bounds(geometry: ..., z: ...)` | `BoundsResponse` |
+
+Coordinates passed to `nearest_photos` use `[latitude, longitude]`. Positions in
+GeoJSON passed to `by_bounds` use `[longitude, latitude]`.
 
 Here are several use-cases for the gem depending on what you may want to request from PastVu:
 
@@ -43,7 +56,7 @@ Here are several use-cases for the gem depending on what you may want to request
     - [Working with requested photos](#photos)
     - [Working with requested clusters](#clusters)
 - [Full photo information](#scenario-getting-full-photo-information)
-- [Commentaries for a photo](#scenario-getting-commentaries-for-a-photo)
+- [Comments for a photo](#scenario-getting-comments-for-a-photo)
 - [Adjusting gem's configuration](#configuration)
 
 ### Scenario: Getting nearest photos
@@ -186,6 +199,9 @@ bounds_response = Pastvu.by_bounds(
 )
 ```
 
+For `z >= 17`, the gem automatically sends `localWork: true` and requests
+individual photos instead of server-side clusters.
+
 The response may contain clusters, photos, or both - see [API docs](https://docs.pastvu.com/en/dev/api)
 
 ```ruby
@@ -244,7 +260,7 @@ end
   photo_cid = 5
 
   # It sends photo.giveForPage request
-  # Returns informationResponse on success
+  # Returns InformationResponse on success
   photo_information = Pastvu.photo_info(photo_cid)
 
   # informationResponse can be transformed into JSON and Hash
@@ -259,7 +275,7 @@ end
 
 The created Photo object will respond to all the methods discussed previously but it tends to have more attributes. Finally, it is possible to request full information for any Photo object by calling `Photo#reload` on Photo instance, which returns a new Photo instance.
 
-### Scenario: Getting commentaries for a photo
+### Scenario: Getting comments for a photo
 
 ```ruby
 photo_cid = 5
@@ -272,21 +288,21 @@ comment_collection.users # returns hash with data about all the users who left a
 
 comment_collection.each do |comment|
   # Comment attributes are available as methods
-  puts cluster.user
-  puts cluster.txt
+  puts comment.user
+  puts comment.txt
   # etc
 
-  # Cluster can be transformed into Hash
-  hash = cluster.to_hash
+  # Comment can be transformed into Hash
+  hash = comment.to_hash
   puts hash["user"]
   puts hash["txt"]
   # etc
 
   # and into JSON
-  cluster.to_json
+  comment.to_json
 
 
-  comment.replies # returns Array containing  replies to the given comment
+  comment.replies # returns an Array containing replies to the given comment
 end
 ```
 
@@ -295,18 +311,18 @@ end
 ```ruby
 Pastvu.configure do |c|
 
-  c.host # "pastvu.com"
-  c.path # "api2"
+  c.host # "api.pastvu.com"
+  c.path # "/api2"
   c.user_agent # "Ruby PastVu Gem/#{VERSION}, #{RUBY_PLATFORM}, Ruby/#{RUBY_VERSION}"
 
   # Raise when API response is not of expected format
-  c.ensure_successful_responses # "true"
+  c.ensure_successful_responses # true
 
   # Raise when supplied params are not of the required type
-  c.check_params_type # "true"
+  c.check_params_type # true
 
   # Raise when supplied params are not of the required values
-  c.check_params_value # "true"
+  c.check_params_value # true
 end
 ```
 ## To do list

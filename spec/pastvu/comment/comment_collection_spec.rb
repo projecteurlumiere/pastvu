@@ -10,7 +10,7 @@ RSpec.describe Pastvu::CommentCollection do
   end
 
   it "returns a Photo" do
-    uri = URI.parse('https://pastvu.com/api2?method=photo.giveForPage&params={"cid":5}')
+    uri = URI.parse('https://api.pastvu.com/api2?method=photo.giveForPage&params={"cid":5}')
     stub_request(:get, uri).
       to_return(body: "{\"result\":{\"photo\":{\"s\":5,\"file\":\"t/t/m/ttmrs80811yfro4md7.jpeg\",\"title\":\"View of the Marin Tow...Golden Gate Bridge under construction\",\"dir\":\"nw\",\"geo\":[37.82287,-122.47985],\"year\":1934}}}")
       expect(instance.photo).to be_a Pastvu::Photo
@@ -25,7 +25,7 @@ RSpec.describe Pastvu::CommentCollection do
     expect(set.first).to be Pastvu::Comment
   end
 
-  it "(or rather Comment) populates replies to Commentaries as another instances of Comment" do
+  it "populates comment replies as Comment instances" do
     expect(instance.first.replies.first).to be_a Pastvu::Comment
   end
 

@@ -8,6 +8,6 @@ RSpec.describe Pastvu::InformationResponse do
   end
 
   it "returns Photo class that works" do
-    expect(instance.to_photo.thumb).to eq("https://pastvu.com/_p/h/b/1/0/b10d2d3243999d75a0f13fe2b7d0c87b.jpg")
+    expect(instance.to_photo.thumb).to eq("https://img.pastvu.com/h/b/1/0/b10d2d3243999d75a0f13fe2b7d0c87b.jpg")
   end
 end
