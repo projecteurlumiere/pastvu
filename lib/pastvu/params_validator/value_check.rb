@@ -6,7 +6,7 @@ module Pastvu
                 ->(g) { g.all? { |coordinate| coordinate.instance_of?(Float) || coordinate.instance_of?(Integer) } }],
       geometry: ->(g) do
                   begin
-                    permitted_types  = %w[Polygon Multipolyigon]
+                    permitted_types  = %w[Polygon MultiPolygon]
                     permitted_types.any? { |t| t == g["type"] }
                   rescue TypeError
                     false

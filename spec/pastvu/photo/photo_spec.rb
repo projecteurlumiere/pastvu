@@ -17,9 +17,9 @@ RSpec.describe Pastvu::Photo do
   end
 
   let(:temp_img) { Tempfile.create("ttmrs80811yfro4md7.jpeg") }
-  let(:link_standard) { "https://pastvu.com/_p/d/t/t/m/ttmrs80811yfro4md7.jpeg" }
-  let(:link_original) { "https://pastvu.com/_p/a/t/t/m/ttmrs80811yfro4md7.jpeg" }
-  let(:link_thumbnail) { "https://pastvu.com/_p/h/t/t/m/ttmrs80811yfro4md7.jpeg" }
+  let(:link_standard) { "https://img.pastvu.com/d/t/t/m/ttmrs80811yfro4md7.jpeg" }
+  let(:link_original) { "https://img.pastvu.com/a/t/t/m/ttmrs80811yfro4md7.jpeg" }
+  let(:link_thumbnail) { "https://img.pastvu.com/h/t/t/m/ttmrs80811yfro4md7.jpeg" }
 
   it "responds to supplied hash parameters as methods" do
     photo_attr.each do |key, value|
@@ -50,7 +50,7 @@ RSpec.describe Pastvu::Photo do
     let(:success_json) { "{\"result\":{\"text\":\"success!\",\"photos\":[1,2,3], \"photo\":[\"I\",\"am\",\"a\",\"photo\"]}}"}
 
     it "returns a new Photo instance with full information" do
-      uri = URI.parse('https://pastvu.com/api2?method=photo.giveForPage&params={"cid":449459}')
+      uri = URI.parse('https://api.pastvu.com/api2?method=photo.giveForPage&params={"cid":449459}')
       stub_request(:get, uri).
         to_return(body: success_json)
 
@@ -58,7 +58,7 @@ RSpec.describe Pastvu::Photo do
     end
 
     it "returns comments for a relevant photo" do
-      uri = 'https://pastvu.com/api2?method=comment.giveForObj&params={"cid":449459}'
+      uri = 'https://api.pastvu.com/api2?method=comment.giveForObj&params={"cid":449459}'
 
       stub_request(:get, uri).
         to_return(body: success_json)

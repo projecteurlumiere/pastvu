@@ -47,6 +47,12 @@ RSpec.describe Pastvu::ValueCheck do
     expect { described_class.validate params }.not_to raise_error
   end
 
+  it "accepts MultiPolygon geometry" do
+    params[:geometry]["type"] = "MultiPolygon"
+
+    expect { described_class.validate params }.not_to raise_error
+  end
+
   it "raises error if a single param is incorrect" do
     bad_params.each do |k, v|
       v.instance_of?(Array) ? v : v = [] << v
