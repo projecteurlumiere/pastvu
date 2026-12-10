@@ -19,15 +19,15 @@ module Pastvu
     end
 
     def standard
-      "https://pastvu.com/_p/d/".concat(file)
+      "https://img.pastvu.com/d/".concat(file)
     end
 
     def original
-      "https://pastvu.com/_p/a/".concat(file)
+      "https://img.pastvu.com/a/".concat(file)
     end
 
     def thumbnail
-      "https://pastvu.com/_p/h/".concat(file)
+      "https://img.pastvu.com/h/".concat(file)
     end
 
     def thumb
