@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Pastvu
   class Model
     def initialize(attributes)
@@ -22,7 +24,7 @@ module Pastvu
     private
 
     def snakecase(camel_cased_word)
-      camel_cased_word.to_s.gsub(/::/, '/').
+      camel_cased_word.to_s.gsub(/::/, "/").
         gsub(/([A-Z]+)([A-Z][a-z])/,'\1_\2').
         gsub(/([a-z\d])([A-Z])/,'\1_\2').
         tr("-", "_").
@@ -30,7 +32,7 @@ module Pastvu
     end
 
     def camelize(snake_cased_word, capitalize_first_letter = false)
-      array = snake_cased_word.to_s.split('_').collect(&:capitalize)
+      array = snake_cased_word.to_s.split("_").collect(&:capitalize)
       array[0]&.downcase! unless capitalize_first_letter
       array.join
     end

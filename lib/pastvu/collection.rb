@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Pastvu
   class Collection < BasicResponse
     include Enumerable

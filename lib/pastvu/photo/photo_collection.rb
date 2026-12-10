@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module Pastvu
   class PhotoCollection < Collection
     def initialize(attributes, params = nil)

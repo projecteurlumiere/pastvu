@@ -1,8 +1,10 @@
+# frozen_string_literal: true
+
 module Pastvu
   class ValueCheck
     VALIDATIONS = {
       distance: ->(d) { d.between?(1, 1_000_000) },
-      geo:     [->(g) { g.size == 2 },
+      geo:      [->(g) { g.size == 2 },
                 ->(g) { g.all? { |coordinate| coordinate.instance_of?(Float) || coordinate.instance_of?(Integer) } }],
       geometry: ->(g) do
                   begin

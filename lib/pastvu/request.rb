@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "net/http"
 require "open-uri"
 
@@ -23,7 +25,7 @@ module Pastvu
         @response = response.body
       end
     end
-    
+
     def build_uri
       query = {
         method: @method,
