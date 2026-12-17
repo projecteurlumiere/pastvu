@@ -29,73 +29,83 @@ module Pastvu
     by_bounds:      "photo.getByBounds"
   }
 
-  def self.photo_info(cid)
-    params = {
-      cid: cid
-    }
+  class << self
+    def photo_info(cid)
+      params = {
+        cid: cid
+      }
 
-    ParamsValidator.validate params
+      ParamsValidator.validate params
 
-    InformationResponse.new request(__method__, params)
-  end
+      InformationResponse.new request(__method__, params)
+    end
 
-  def self.photo(cid)
-    self.photo_info(cid).to_photo
-  end
+    alias_method :photo_give_for_page, :photo_info
 
-  def self.comments(cid)
-    params = {
-      cid: cid
-    }
+    def photo(cid)
+      photo_info(cid).to_photo
+    end
 
-    ParamsValidator.validate params
+    def comments(cid = nil, **params)
+      params = {
+        cid: cid
+      }
 
-    CommentCollection.new request(__method__, params)
-  end
+      ParamsValidator.validate params
 
-  def self.nearest_photos(geo:, **params)
-    params = {
-      geo:      geo,
-      except:   params[:except],
-      distance: params[:distance],
-      year:     params[:year],
-      year2:    params[:year2],
-      type:     params[:type],
-      limit:    params[:limit],
-      skip:     params[:skip]
-    }.compact
+      CommentCollection.new request(__method__, params)
+    end
 
-    ParamsValidator.validate params
+    alias_method :comment_give_for_obj, :comments
 
-    PhotoCollection.new request(__method__, params), params
-  end
+    def nearest_photos(geo:, **params)
+      params = {
+        geo:      geo,
+        except:   params[:except],
+        distance: params[:distance],
+        year:     params[:year],
+        year2:    params[:year2],
+        type:     params[:type],
+        limit:    params[:limit],
+        skip:     params[:skip]
+      }.compact
 
-  def self.by_bounds(geometry:, z:, **params)
-    params[:localWork] = true if z >= 17
+      ParamsValidator.validate params
 
-    params = {
-      geometry:   geometry.instance_of?(Hash) ? geometry : Parser.to_hash(geometry),
-      z:          z,
-      isPainting: params[:isPainting] || params[:is_painting],
-      year:       params[:year],
-      year2:      params[:year2],
-      localWork:  params[:localWork] || params[:local_work]
-    }.compact
+      PhotoCollection.new request(__method__, params), params
+    end
 
-    ParamsValidator.validate params
+    alias_method :photo_give_nearest_photos, :nearest_photos
 
-    BoundsResponse.new request(__method__, params)
-  end
+    def by_bounds(geometry:, z:, **params)
+      params[:localWork] = true if z >= 17
 
-  def self.request(method, params)
-    Request.new(METHODS[method], params).response
-  end
+      params = {
+        geometry:   geometry.instance_of?(Hash) ? geometry : Parser.to_hash(geometry),
+        z:          z,
+        isPainting: params[:isPainting] || params[:is_painting],
+        year:       params[:year],
+        year2:      params[:year2],
+        localWork:  params[:localWork] || params[:local_work]
+      }.compact
 
-  def self.config
-    @config ||= Configuration.new
-  end
+      ParamsValidator.validate params
 
-  def self.configure(&block)
-    config.configure(&block)
+      BoundsResponse.new request(__method__, params)
+    end
+
+    alias_method :photo_get_by_bounds, :by_bounds
+
+    def request(method, params)
+      Request.new(METHODS[method], params).response
+    end
+
+    def config
+      @config ||= Configuration.new
+    end
+
+    def configure(&block)
+      config.configure(&block)
+    end
   end
 end

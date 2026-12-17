@@ -49,6 +49,12 @@ RSpec.describe Pastvu do
       expect(described_class.photo_info(5)).to be_a(Pastvu::InformationResponse)
     end
 
+    it "returns the same thing when called with alias" do
+      original_res = described_class.photo_info(5).class
+      alias_res = described_class.photo_give_for_page(5).class
+      expect(original_res).to eq(alias_res)
+    end
+
     it "returns Photo" do
       expect(described_class.photo_info(5).to_photo).to be_a(Pastvu::Photo)
       expect(described_class.photo(5)).to be_a(Pastvu::Photo)
@@ -100,6 +106,12 @@ RSpec.describe Pastvu do
       expect(described_class.comments(23314)).to be_a(Pastvu::CommentCollection)
     end
 
+    it "returns the same thing when called with alias" do
+      original_res = described_class.comments(5).class
+      alias_res = described_class.comment_give_for_obj(5).class
+      expect(original_res).to eq(alias_res)
+    end
+
     it "returns json" do
       expect(described_class.comments(23314).to_json).to eq(success_json)
     end
@@ -125,6 +137,12 @@ RSpec.describe Pastvu do
       expect(described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481)).to be_a(Pastvu::PhotoCollection)
     end
 
+    it "returns the same thing when called with alias" do
+      original_res = described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481).class
+      alias_res = described_class.photo_give_nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481).class
+      expect(original_res).to eq(alias_res)
+    end
+
     it "returns json" do
       expect(described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481).to_json).to eq(success_json)
     end
@@ -145,6 +163,12 @@ RSpec.describe Pastvu do
     describe "when geojson hash is an argument" do
       it "returns BoundsResponse" do
         expect(described_class.by_bounds(geometry: polygon_hash, z: 11)).to be_a(Pastvu::BoundsResponse)
+      end
+
+      it "returns the same thing when called with alias" do
+        original_res = described_class.by_bounds(geometry: polygon_hash, z: 11).class
+        alias_res = described_class.photo_get_by_bounds(geometry: polygon_hash, z: 11).class
+        expect(original_res).to eq(alias_res)
       end
 
       it "returns json" do
