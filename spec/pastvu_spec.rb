@@ -9,6 +9,9 @@ RSpec.describe Pastvu do
   end
 
   context "when server returns error", :vcr do
+    before { Pastvu.config.reset! }
+    after { Pastvu.config.reset! }
+
     it "raises RuntimeError" do
       expect { described_class.photo_info(-100) }.to raise_error(RuntimeError)
     end
