@@ -325,10 +325,6 @@ Pastvu.configure do |c|
   c.check_params_value # true
 end
 ```
-## To do list
-
-* Rework tests to use [VCR gem](https://github.com/vcr/vcr)
-* Refactor tests
 
 ## Contributing
 

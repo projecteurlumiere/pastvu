@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 RSpec.describe Pastvu do
-  let(:success_json) { "{\"result\":{\"text\":\"success!\",\"photos\":[1,2,3], \"photo\":[\"I\",\"am\",\"a\",\"photo\"]}}" }
-  let(:unsuccesful_json) { "{\"error\":{\"detais\":\"bad\"}}" }
-  let(:success_hash) { { "result" => { "text" => "success!", "photos" => [1, 2, 3], "photo" => %w[I am a photo] } } }
-
   let(:polygon_hash) { JSON.parse('{"type":"Polygon","coordinates":[[[37.29034423828125,55.56902805913944],[37.95501708984375,55.56902805913944],[37.95501708984375,55.92150795277898],[37.29034423828125,55.92150795277898],[37.29034423828125,55.56902805913944]]]}') }
   let(:polygon_json) { polygon_hash.to_json }
 
@@ -12,39 +8,25 @@ RSpec.describe Pastvu do
     expect(described_class::VERSION).not_to be nil
   end
 
-  context "when server returns error" do
-    before do
-      uri = URI.parse('https://api.pastvu.com/api2?method=photo.giveForPage&params={"cid":5}')
-
-      stub_request(:get, uri).
-        to_return(body: unsuccesful_json)
-    end
-
+  context "when server returns error", :vcr do
     it "raises RuntimeError" do
-      expect { described_class.photo_info(5) }.to raise_error(RuntimeError)
+      expect { described_class.photo_info(-100) }.to raise_error(RuntimeError)
     end
 
     it "does not raise RuntimeError if configured (via config)" do
       described_class.config.ensure_successful_responses = false
-      expect { described_class.photo_info(5) }.not_to raise_error
+      expect { described_class.photo_info(-100) }.not_to raise_error
     end
 
     it "does not raise RuntimeError if configured (via configure block)" do
       described_class.configure do |c|
         c.ensure_successful_responses = false
       end
-      expect { described_class.photo_info(5) }.not_to raise_error
+      expect { described_class.photo_info(-100) }.not_to raise_error
     end
   end
 
-  context "when requesting photo information" do
-    before do
-      uri = URI.parse('https://api.pastvu.com/api2?method=photo.giveForPage&params={"cid":5}')
-
-      stub_request(:get, uri).
-        to_return(body: success_json)
-    end
-
+  context "when requesting photo information", :vcr do
     it "returns BasicResponse" do
       expect(described_class.photo_info(5)).to be_a(Pastvu::InformationResponse)
     end
@@ -60,15 +42,18 @@ RSpec.describe Pastvu do
       expect(described_class.photo(5)).to be_a(Pastvu::Photo)
     end
 
-    # BasicResponse is supposed to return the json it received from the server
-    # It should be intact and identical to the one on server
-    # Thus, it is possible to compare this equality
     it "returns json" do
-      expect(described_class.photo_info(5).to_json).to eq(success_json)
+      json = JSON.parse(described_class.photo_info(5).to_json)
+
+      expect(json.keys).to contain_exactly("result", "rid")
+      expect(json["result"]).to include("photo" => include("cid" => 5))
     end
 
     it "returns hash" do
-      expect(described_class.photo_info(5).to_hash).to eq(success_hash)
+      hash = described_class.photo_info(5).to_hash
+
+      expect(hash.keys).to contain_exactly("result", "rid")
+      expect(hash["result"]).to include("photo" => include("cid" => 5))
     end
 
     it "raises ArgumentError when supplied id is not integer" do
@@ -94,14 +79,7 @@ RSpec.describe Pastvu do
     end
   end
 
-  context "when requesting comments for a photo" do
-    before do
-      uri = 'https://api.pastvu.com/api2?method=comment.giveForObj&params={"cid":23314}'
-
-      stub_request(:get, uri).
-        to_return(body: success_json)
-    end
-
+  context "when requesting comments for a photo", :vcr do
     it "returns CommentCollection" do
       expect(described_class.comments(23314)).to be_a(Pastvu::CommentCollection)
     end
@@ -113,11 +91,19 @@ RSpec.describe Pastvu do
     end
 
     it "returns json" do
-      expect(described_class.comments(23314).to_json).to eq(success_json)
+      json = JSON.parse(described_class.comments(23314).to_json)
+
+      expect(json.keys).to contain_exactly("result", "rid")
+      expect(json["result"]).to include("comments" => be_an(Array))
+      expect(json["result"]).to include("users" => be_a(Hash))
     end
 
     it "returns hash" do
-      expect(described_class.comments(23314).to_hash).to eq(success_hash)
+      hash = described_class.comments(23314).to_hash
+
+      expect(hash.keys).to contain_exactly("result", "rid")
+      expect(hash["result"]).to include("comments" => be_an(Array))
+      expect(hash["result"]).to include("users" => be_a(Hash))
     end
 
     it "raises ArgumentError when supplied id is not integer" do
@@ -125,14 +111,7 @@ RSpec.describe Pastvu do
     end
   end
 
-  context "when requesting nearest photos" do
-    before do
-      uri = 'https://api.pastvu.com/api2?method=photo.giveNearestPhotos&params={"geo":[37.82,-122.469322],"except":228481,"limit":12}'
-
-      stub_request(:get, uri).
-        to_return(body: success_json)
-    end
-
+  context "when requesting nearest photos", :vcr do
     it "returns PhotoCollection" do
       expect(described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481)).to be_a(Pastvu::PhotoCollection)
     end
@@ -144,22 +123,21 @@ RSpec.describe Pastvu do
     end
 
     it "returns json" do
-      expect(described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481).to_json).to eq(success_json)
+      json = JSON.parse(described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481).to_json)
+
+      expect(json.keys).to contain_exactly("result", "rid")
+      expect(json["result"]).to include("photos" => be_an(Array))
     end
 
     it "returns hash" do
-      expect(described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481).to_hash).to eq(success_hash)
+      hash = described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481).to_hash
+
+      expect(hash.keys).to contain_exactly("result", "rid")
+      expect(hash["result"]).to include("photos" => be_an(Array))
     end
   end
 
-  context "when requesting photos by bounds" do
-    before do
-      uri = 'https://api.pastvu.com/api2?method=photo.getByBounds&params={"geometry":{"type":"Polygon","coordinates":[[[37.29034423828125,55.56902805913944],[37.95501708984375,55.56902805913944],[37.95501708984375,55.92150795277898],[37.29034423828125,55.92150795277898],[37.29034423828125,55.56902805913944]]]},"z":11}'
-
-      stub_request(:get, uri).
-        to_return(body: success_json)
-    end
-
+  context "when requesting photos by bounds", :vcr do
     describe "when geojson hash is an argument" do
       it "returns BoundsResponse" do
         expect(described_class.by_bounds(geometry: polygon_hash, z: 11)).to be_a(Pastvu::BoundsResponse)
@@ -172,11 +150,17 @@ RSpec.describe Pastvu do
       end
 
       it "returns json" do
-        expect(described_class.by_bounds(geometry: polygon_hash, z: 11).to_json).to eq(success_json)
+        json = JSON.parse(described_class.by_bounds(geometry: polygon_hash, z: 11).to_json)
+
+        expect(json.keys).to contain_exactly("result", "rid")
+        expect(json["result"]).to include("photos" => be_an(Array), "clusters" => be_an(Array), "z" => 11)
       end
 
       it "returns hash" do
-        expect(described_class.by_bounds(geometry: polygon_hash, z: 11).to_hash).to eq(success_hash)
+        hash = described_class.by_bounds(geometry: polygon_hash, z: 11).to_hash
+
+        expect(hash.keys).to contain_exactly("result", "rid")
+        expect(hash["result"]).to include("photos" => be_an(Array), "clusters" => be_an(Array), "z" => 11)
       end
     end
 
@@ -186,11 +170,17 @@ RSpec.describe Pastvu do
       end
 
       it "returns json" do
-        expect(described_class.by_bounds(geometry: polygon_json, z: 11).to_json).to eq(success_json)
+        json = JSON.parse(described_class.by_bounds(geometry: polygon_json, z: 11).to_json)
+
+        expect(json.keys).to contain_exactly("result", "rid")
+        expect(json["result"]).to include("photos" => be_an(Array), "clusters" => be_an(Array), "z" => 11)
       end
 
       it "returns hash" do
-        expect(described_class.by_bounds(geometry: polygon_json, z: 11).to_hash).to eq(success_hash)
+        hash = described_class.by_bounds(geometry: polygon_json, z: 11).to_hash
+
+        expect(hash.keys).to contain_exactly("result", "rid")
+        expect(hash["result"]).to include("photos" => be_an(Array), "clusters" => be_an(Array), "z" => 11)
       end
     end
 
@@ -211,12 +201,10 @@ RSpec.describe Pastvu do
     end
 
     it "sets localWork parameter if zoom >= 17" do
-      uri = 'https://api.pastvu.com/api2?method=photo.getByBounds&params={"geometry":{"type":"Polygon","coordinates":[[[37.29034423828125,55.56902805913944],[37.95501708984375,55.56902805913944],[37.95501708984375,55.92150795277898],[37.29034423828125,55.92150795277898],[37.29034423828125,55.56902805913944]]]},"z":18,"localWork":true}'
+      json = JSON.parse(described_class.by_bounds(geometry: polygon_hash, z: 18).to_json)
 
-      stub_request(:get, uri).
-        to_return(body: success_json)
-
-      expect(described_class.by_bounds(geometry: polygon_hash, z: 18).to_json).to eq(success_json)
+      expect(json.keys).to contain_exactly("result", "rid")
+      expect(json["result"]).to include("photos" => be_an(Array), "z" => 18)
     end
   end
 end

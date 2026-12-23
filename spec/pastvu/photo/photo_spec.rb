@@ -46,24 +46,19 @@ RSpec.describe Pastvu::Photo do
     expect { instance.to_json }.not_to raise_error
   end
 
-  context "when requesting new objects" do
+  context "when requesting new objects", :vcr do
     let(:success_json) { "{\"result\":{\"text\":\"success!\",\"photos\":[1,2,3], \"photo\":[\"I\",\"am\",\"a\",\"photo\"]}}"}
 
     it "returns a new Photo instance with full information" do
-      uri = URI.parse('https://api.pastvu.com/api2?method=photo.giveForPage&params={"cid":449459}')
-      stub_request(:get, uri).
-        to_return(body: success_json)
+      # uri = URI.parse('https://api.pastvu.com/api2?method=photo.giveForPage&params={"cid":449459}')
 
       expect(instance.reload).to be_a Pastvu::Photo
     end
 
-    it "returns comments for a relevant photo" do
-      uri = 'https://api.pastvu.com/api2?method=comment.giveForObj&params={"cid":449459}'
+    it "returns comments for a relevant photo", :vcr do
+      # uri = URI.parse 'https://api.pastvu.com/api2?method=comment.giveForObj&params={"cid":449459}'
 
-      stub_request(:get, uri).
-        to_return(body: success_json)
-
-        expect(instance.comments).to be_a Pastvu::CommentCollection
+      expect(instance.comments).to be_a Pastvu::CommentCollection
     end
   end
 
