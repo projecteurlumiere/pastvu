@@ -16,8 +16,10 @@ module Pastvu
       @hash ? Parser.to_json(@hash) : @json
     end
 
-    def to_hash
+    def to_h
       @hash || Parser.to_hash(@json)
     end
+
+    alias_method :to_hash, :to_h
   end
 end
