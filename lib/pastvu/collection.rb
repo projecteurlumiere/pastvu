@@ -22,7 +22,7 @@ module Pastvu
 
     def reduce_hash
       @path.reduce(@hash) do |hash, path_key|
-        hash.fetch(path_key)
+        hash.fetch(path_key) { [] }
       end
     end
   end

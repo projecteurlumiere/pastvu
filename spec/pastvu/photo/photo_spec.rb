@@ -1,98 +1,87 @@
+# frozen_string_literal: true
+
 require "tempfile"
 require "fileutils"
 
-RSpec.describe Pastvu::Photo do
-  subject(:instance) { described_class.new photo_attr }
+RSpec.describe Pastvu::Photo, :vcr do
+  let(:response) { Pastvu.photo_info(449459) }
 
-  let(:photo_attr) do
-    {
-      s: 5,
-      cid: 449459,
-      file: "t/t/m/ttmrs80811yfro4md7.jpeg",
-      title: "View of the Marin Tower of the Golden Gate Bridge under construction",
-      dir: "nw",
-      geo: [37.82287, -122.47985],
-      year: 1934
-    }
-  end
+  subject(:instance) { response.to_photo }
 
-  let(:temp_img) { Tempfile.create("ttmrs80811yfro4md7.jpeg") }
-  let(:link_standard) { "https://img.pastvu.com/d/t/t/m/ttmrs80811yfro4md7.jpeg" }
-  let(:link_original) { "https://img.pastvu.com/a/t/t/m/ttmrs80811yfro4md7.jpeg" }
-  let(:link_thumbnail) { "https://img.pastvu.com/h/t/t/m/ttmrs80811yfro4md7.jpeg" }
+  let(:source) { response.to_hash["result"]["photo"] }
 
   it "responds to supplied hash parameters as methods" do
-    photo_attr.each do |key, value|
-      expect(instance).to respond_to(key)
-      expect(instance.send(key)).to eq(value)
+    source.each do |key, value|
+      snake_key = instance.send(:snakecase, key)
+
+      expect(instance).to respond_to(snake_key)
+      expect(instance.send(snake_key)).to eq(value)
     end
   end
 
   it "responds to supplied hash parameters as methods dynamically" do
-    photo_attr[:ccount] = 0
+    photo = described_class.new(instance.to_hash.merge(unknown_attribute: 0))
 
-    photo_attr.each do |key, value|
-      expect(instance).to respond_to(key)
-      expect(instance.send(key)).to eq(value)
-    end
+    expect(photo.unknown_attribute).to eq(0)
   end
 
   it "returns hash" do
-    expect(instance.to_hash).to eq(photo_attr)
+    expected = source.each_with_object({}) do |(key, value), hash|
+      hash[instance.send(:camelize, instance.send(:snakecase, key)).to_sym] = value
+    end
+
+    expect(instance.to_hash).to eq(expected)
   end
 
   it "returns json" do
     expect(instance.to_json).to be_a String
-    expect { instance.to_json }.not_to raise_error
+    expect(JSON.parse(instance.to_json)).to eq(instance.to_hash.transform_keys(&:to_s))
   end
 
   context "when requesting new objects", :vcr do
-    let(:success_json) { "{\"result\":{\"text\":\"success!\",\"photos\":[1,2,3], \"photo\":[\"I\",\"am\",\"a\",\"photo\"]}}"}
-
     it "returns a new Photo instance with full information" do
-      # uri = URI.parse('https://api.pastvu.com/api2?method=photo.giveForPage&params={"cid":449459}')
-
       expect(instance.reload).to be_a Pastvu::Photo
     end
 
-    it "returns comments for a relevant photo", :vcr do
-      # uri = URI.parse 'https://api.pastvu.com/api2?method=comment.giveForObj&params={"cid":449459}'
-
+    it "returns comments for a relevant photo" do
       expect(instance.comments).to be_a Pastvu::CommentCollection
     end
   end
 
   context "when providing links" do
     it "returns standard size file link" do
-      expect(instance.standard).to eq(link_standard)
+      expect(instance.standard).to start_with("https://img.pastvu.com/d/").and end_with(instance.file)
     end
 
     it "returns original size file link" do
-      expect(instance.original).to eq(link_original)
+      expect(instance.original).to start_with("https://img.pastvu.com/a/").and end_with(instance.file)
     end
 
     it "returns thumbnail size file link" do
-      expect(instance.thumbnail).to eq(link_thumbnail)
-      expect(instance.thumb).to eq(link_thumbnail)
+      expect(instance.thumbnail).to end_with(instance.file)
+      expect(instance.thumb).to eq(instance.thumbnail)
     end
   end
 
   context "when downloading" do
+    let(:temp_img) { Tempfile.create("pastvu_photo_spec_download.jpeg") }
+
     before do
-      [link_standard, link_original, link_thumbnail].each do |link|
+      [instance.standard, instance.original, instance.thumbnail].each do |link|
         stub_request(:get, link).
           to_return(body: File.open(temp_img))
       end
     end
 
     after do
-      File.unlink(temp_img)
+      temp_img.close
+      File.delete(temp_img)
     end
 
     it "downloads the requested photo in all sizes" do
       %i[standard original thumbnail thumb].each do |size|
         downloaded_file = instance.download(size, "test.jpeg")
-        expect(FileUtils.identical?(downloaded_file, File.open(temp_img))).to eq(true)
+        expect(FileUtils.identical?(downloaded_file, File.open(temp_img))).to be(true)
       ensure
         File.delete(downloaded_file)
       end

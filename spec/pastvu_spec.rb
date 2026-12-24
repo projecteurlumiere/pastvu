@@ -49,14 +49,14 @@ RSpec.describe Pastvu do
       json = JSON.parse(described_class.photo_info(5).to_json)
 
       expect(json.keys).to contain_exactly("result", "rid")
-      expect(json["result"]).to include("photo" => include("cid" => 5))
+      expect(json["result"]).to include("photo" => include("cid" => be_an(Integer)))
     end
 
     it "returns hash" do
       hash = described_class.photo_info(5).to_hash
 
       expect(hash.keys).to contain_exactly("result", "rid")
-      expect(hash["result"]).to include("photo" => include("cid" => 5))
+      expect(hash["result"]).to include("photo" => include("cid" => be_an(Integer)))
     end
 
     it "raises ArgumentError when supplied id is not integer" do

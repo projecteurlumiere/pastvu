@@ -12,7 +12,6 @@ RSpec.describe Pastvu::Parser do
   end
 
   it "dumps hash and parses back without errors" do
-    expect { described_class.to_json hash }.not_to raise_error
     json = described_class.to_json hash
     expect(described_class.to_json hash).to be_a String
     expect(described_class.to_hash json).to eq(hash.transform_keys(&:to_s))
