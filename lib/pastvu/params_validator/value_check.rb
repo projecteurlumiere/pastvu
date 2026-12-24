@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module Pastvu
-  class ValueCheck
+  module ValueCheck
     VALIDATIONS = {
+      cid:      ->(c) { c >= 1 },
       distance: ->(d) { d.between?(1, 1_000_000) },
       geo:      [->(g) { g.size == 2 },
                 ->(g) { g.all? { |coordinate| coordinate.instance_of?(Float) || coordinate.instance_of?(Integer) } }],
@@ -15,41 +16,74 @@ module Pastvu
                   end
                 end,
       limit:    ->(l) { l.between?(1, 30) },
-      type:     ->(t) { %w[photo painting].any?(t.downcase) }
-    }
+      skip:     ->(s) { s.between?(0, 999) },
+      type:     ->(t) { %w[photo news].any?(t.downcase) },
+      year:     ->(y, params) { y.between?(-100, 2000) && !params[:year2].nil? && y <= params[:year2] },
+      year2:    ->(y, params) { y.between?(-100, 2000) && !params[:year].nil? && y >= params[:year] },
+      z:        ->(z) { z >= 1 }
+    }.freeze
 
-    def self.validate(params)
-      errors = {}
+    # overrides
+    METHODS = {
+      nearest_photos: {
+        type:  ->(t) { [1, 2].include?(t) }, # photo: 1, painting: 2
+        year:  ->(y, params) { y.between?(-100, 2000) && (params[:year2].nil? || y <= params[:year2]) },
+        year2: ->(y, params) { y.between?(-100, 2000) && (params[:year].nil? || y >= params[:year]) }
+      }
+    }.to_h { |k, v| [k, VALIDATIONS.merge(v).freeze] }
+     .freeze
 
-      VALIDATIONS.each do |k, v|
-        next if params[k].nil?
+    class << self
+      def validate(params, method = nil)
+        validations = METHODS[method] || VALIDATIONS
 
-        next if v.instance_of?(Array) ? call_each(v, params[k]) : v.call(params[k])
+        errors = {}
 
-        errors.merge!({ k.to_sym => [params[k], v] })
+        validations.each do |k, v|
+          next if params[k].nil?
+
+          value = params[k]
+
+          passes = if v.instance_of?(Array)
+            call_each(v, value)
+          else
+            case v.arity
+            when 1
+              v.call(value)
+            else
+              v.call(value, params)
+            end
+          end
+
+          next if passes
+
+          errors.merge!({ k.to_sym => [value, v] })
+        end
+
+        if errors.empty?
+          true
+        else
+          report_errors(errors)
+        end
       end
 
-      if errors.empty?
+      def report_errors(errors)
+        report = errors.map do |k, v|
+          reason = v[1].instance_of?(String) ? " (#{v[1]})" : ""
+
+          "\n#{k}: #{v[0]}#{reason}"
+        end.join(", ")
+
+        raise ArgumentError, "expect params to pass validations\n #{report}"
+      end
+
+      def call_each(array, argument)
+        array.each do |lambda|
+          return false unless lambda.call(argument)
+        end
+
         true
-      else
-        report_errors(errors)
       end
-    end
-
-    def self.report_errors(errors)
-      report = errors.map do |k, v|
-        "\n#{k}: #{v[0]}"
-      end.join(", ")
-
-      raise ArgumentError, "expect params to pass validations\n #{report}"
-    end
-
-    def self.call_each(array, argument)
-      array.each do |lambda|
-        return false unless lambda.call(argument)
-      end
-
-      true
     end
   end
 end

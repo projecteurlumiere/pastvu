@@ -19,11 +19,16 @@ RSpec.describe Pastvu::ValueCheck do
 
   let(:bad_params) do
     {
+      cid:      [0, -5],
       distance: [-1, 1000000000],
-      geo: bad_geo_params,
+      geo:      bad_geo_params,
       geometry: bad_geometry_params,
-      limit: [-1, 31],
-      type: "sketch"
+      limit:    [-1, 31],
+      skip:     [-1, 1000],
+      type:     "sketch",
+      year:     [-200, 5000],
+      year2:    [-200, 5000],
+      z:        [0, -3]
     }
   end
 
@@ -80,5 +85,39 @@ RSpec.describe Pastvu::ValueCheck do
     params[:geometry]["type"] = "PoLyGoN"
 
     expect { described_class.validate params }.to raise_error(ArgumentError)
+  end
+
+  it "raises error if only one of year and year2 is provided for by_bounds" do
+    expect { described_class.validate params.except(:year2), :by_bounds }.to raise_error(ArgumentError)
+    expect { described_class.validate params.except(:year), :by_bounds }.to raise_error(ArgumentError)
+  end
+
+  it "raises error if year is greater than year2 for by_bounds" do
+    params[:year2] = 1850
+
+    expect { described_class.validate params, :by_bounds }.to raise_error(ArgumentError)
+  end
+
+  it "does not raise error if year and year2 are provided in order for by_bounds" do
+    expect { described_class.validate params, :by_bounds }.not_to raise_error
+  end
+
+  it "requires year and year2 to be provided together" do
+    expect { described_class.validate params.except(:year2) }.to raise_error(ArgumentError)
+    expect { described_class.validate params.except(:year) }.to raise_error(ArgumentError)
+  end
+
+  it "does not require year and year2 to be provided together for nearest_photos" do
+    params[:type] = 2
+
+    expect { described_class.validate params.except(:year2), :nearest_photos }.not_to raise_error
+    expect { described_class.validate params.except(:year), :nearest_photos }.not_to raise_error
+  end
+
+  it "still requires year to be less than year2 for nearest_photos when both are given" do
+    params[:type] = 2
+    params[:year2] = 1850
+
+    expect { described_class.validate params, :nearest_photos }.to raise_error(ArgumentError)
   end
 end

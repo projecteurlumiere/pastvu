@@ -2,13 +2,9 @@
 
 module Pastvu
   module ParamsValidator
-    class << self
-      def validate!(params)
-        TypeCheck.validate(params) if Pastvu.config.check_params_type
-        ValueCheck.validate(params) if Pastvu.config.check_params_value
-      end
-
-      alias_method :validate, :validate! # backwards compatibility
+    def self.validate!(params, method = nil)
+      TypeCheck.validate(params, method) if Pastvu.config.check_params_type
+      ValueCheck.validate(params, method) if Pastvu.config.check_params_value
     end
   end
 end

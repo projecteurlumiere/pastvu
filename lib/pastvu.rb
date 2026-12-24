@@ -35,7 +35,7 @@ module Pastvu
         cid: cid
       }
 
-      ParamsValidator.validate! params
+      ParamsValidator.validate! params, __method__
 
       InformationResponse.new request(__method__, params)
     end
@@ -53,7 +53,7 @@ module Pastvu
         showDel: params[:showDel] || params[:show_del]
       }.compact
 
-      ParamsValidator.validate! params
+      ParamsValidator.validate! params, __method__
 
       CommentCollection.new request(__method__, params)
     end
@@ -72,7 +72,7 @@ module Pastvu
         skip:     params[:skip]
       }.compact
 
-      ParamsValidator.validate! params
+      ParamsValidator.validate! params, __method__
 
       PhotoCollection.new request(__method__, params), params
     end
@@ -90,7 +90,7 @@ module Pastvu
         startAt:    params[:startAt] || params[:start_at]
       }.compact
 
-      ParamsValidator.validate! params
+      ParamsValidator.validate! params, __method__
 
       BoundsResponse.new request(__method__, params)
     end

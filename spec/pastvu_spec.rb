@@ -13,20 +13,22 @@ RSpec.describe Pastvu do
     before { Pastvu.config.reset! }
     after { Pastvu.config.reset! }
 
+    let(:nonexistent_cid) { 999_999_999_999 }
+
     it "raises RuntimeError" do
-      expect { described_class.photo_info(-100) }.to raise_error(RuntimeError)
+      expect { described_class.photo_info(nonexistent_cid) }.to raise_error(RuntimeError)
     end
 
     it "does not raise RuntimeError if configured (via config)" do
       described_class.config.ensure_successful_responses = false
-      expect { described_class.photo_info(-100) }.not_to raise_error
+      expect { described_class.photo_info(nonexistent_cid) }.not_to raise_error
     end
 
     it "does not raise RuntimeError if configured (via configure block)" do
       described_class.configure do |c|
         c.ensure_successful_responses = false
       end
-      expect { described_class.photo_info(-100) }.not_to raise_error
+      expect { described_class.photo_info(nonexistent_cid) }.not_to raise_error
     end
   end
 
@@ -62,6 +64,11 @@ RSpec.describe Pastvu do
 
     it "raises ArgumentError when supplied id is not integer" do
       expect { described_class.photo_info("5") }.to raise_error(ArgumentError)
+    end
+
+    it "raises ArgumentError when supplied id is less than one" do
+      expect { described_class.photo_info(0) }.to raise_error(ArgumentError)
+      expect { described_class.photo_info(-100) }.to raise_error(ArgumentError)
     end
 
     it "returns modified data if response hash was modified" do
@@ -122,6 +129,10 @@ RSpec.describe Pastvu do
   context "when requesting nearest photos", :vcr do
     it "returns PhotoCollection" do
       expect(described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481)).to be_a(Pastvu::PhotoCollection)
+    end
+
+    it "returns PhotoCollection when type is given as integer" do
+      expect(described_class.nearest_photos(geo: [37.82, -122.469322], limit: 12, except: 228481, type: 2)).to be_a(Pastvu::PhotoCollection)
     end
 
     it "returns the same thing when called with alias" do
@@ -206,6 +217,19 @@ RSpec.describe Pastvu do
 
       expect { described_class.by_bounds(geometry: polygon_hash, z: 11) }.to raise_error(ArgumentError)
       expect { described_class.by_bounds(geometry: polygon_json, z: 11) }.to raise_error(ArgumentError)
+    end
+
+    it "raises ArgumentError when zoom is less than one" do
+      expect { described_class.by_bounds(geometry: polygon_hash, z: 0) }.to raise_error(ArgumentError)
+    end
+
+    it "raises ArgumentError when only one of year and year2 is given" do
+      expect { described_class.by_bounds(geometry: polygon_hash, z: 11, year: 1900) }.to raise_error(ArgumentError)
+      expect { described_class.by_bounds(geometry: polygon_hash, z: 11, year2: 1950) }.to raise_error(ArgumentError)
+    end
+
+    it "raises ArgumentError when year is greater than year2" do
+      expect { described_class.by_bounds(geometry: polygon_hash, z: 11, year: 1950, year2: 1900) }.to raise_error(ArgumentError)
     end
 
     it "passes localWork parameter when given" do

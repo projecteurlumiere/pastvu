@@ -199,10 +199,10 @@ bounds_response = Pastvu.by_bounds(
 )
 ```
 
-For `z >= 17`, the gem automatically sends `localWork: true` and requests
-individual photos instead of server-side clusters.
-
 The response may contain clusters, photos, or both - see [API docs](https://docs.pastvu.com/en/dev/api)
+
+For `z >= 17`, the server returns no clusters — individual photos are only sent when
+`localWork: true` is passed explicitly.
 
 ```ruby
 photo_collection = bounds_response.photos # returns PhotoCollection
