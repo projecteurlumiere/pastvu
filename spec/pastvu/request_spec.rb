@@ -28,4 +28,23 @@ RSpec.describe Pastvu::Request do
     expect(WebMock).to have_requested(:get, uri)
       .with(headers: { "User-Agent" => Pastvu.config.user_agent })
   end
+
+  it "raises Request::Error with method, params and path when server responds with non-200" do
+    stub_request(:get, /api\.pastvu\.com\/api2/).to_return(status: 400)
+
+    expect { described_class.new("photo.giveForPage", { cid: 5 }) }.to raise_error(
+      described_class::Error,
+      /Unexpected response from the server: 400\n\s*method: photo\.giveForPage\n\s*params: \{"cid":5\}\n\s*path:\s*api\.pastvu\.com\/api2/
+    )
+  end
+
+  it "does not raise when ensure_successful_responses is disabled" do
+    Pastvu.configure { |c| c.ensure_successful_responses = false }
+
+    stub_request(:get, /api\.pastvu\.com\/api2/).to_return(status: 400)
+
+    expect { described_class.new("photo.giveForPage", { cid: 5 }) }.not_to raise_error
+  ensure
+    Pastvu.config.reset!
+  end
 end

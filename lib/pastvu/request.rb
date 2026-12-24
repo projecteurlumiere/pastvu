@@ -5,6 +5,8 @@ require "open-uri"
 
 module Pastvu
   class Request
+    class Error < StandardError; end
+
     attr_reader :response
 
     def initialize(method, params)
@@ -23,7 +25,24 @@ module Pastvu
     def request(uri)
       Net::HTTP.get_response(uri, "User-Agent" => Pastvu.config.user_agent) do |response|
         @response = response.body
+
+        if response.code.to_i != 200 && Pastvu.config.ensure_successful_responses
+          msg = <<~TXT
+            Unexpected response from the server: #{response.code}
+              method: #{query_from(uri)["method"]}
+              params: #{query_from(uri)["params"]}
+              path:   #{uri.host}#{uri.path}
+          TXT
+
+          raise Error, msg
+        end
       end
+    end
+
+    private
+
+    def query_from(uri)
+      URI.decode_www_form(uri.query || "").to_h
     end
 
     def build_uri
