@@ -3,23 +3,24 @@
 require_relative "pastvu/version"
 require_relative "pastvu/configuration"
 require_relative "pastvu/request"
-require_relative "pastvu/basic_response"
-require_relative "pastvu/model"
-require_relative "pastvu/collection"
 require_relative "pastvu/parser"
 require_relative "pastvu/params_validator"
 
-require_relative "pastvu/response/bounds_response"
-require_relative "pastvu/response/information_response"
-require_relative "pastvu/cluster/cluster_collection"
-require_relative "pastvu/cluster/cluster"
-require_relative "pastvu/comment/comment_collection"
-require_relative "pastvu/comment/comment"
-require_relative "pastvu/photo/photo_collection"
-require_relative "pastvu/photo/photo"
+require_relative "pastvu/model/model"
+require_relative "pastvu/model/photo"
+require_relative "pastvu/model/comment"
+require_relative "pastvu/model/cluster"
 
-require_relative "pastvu/params_validator/type_check"
-require_relative "pastvu/params_validator/value_check"
+require_relative "pastvu/response/basic_response"
+require_relative "pastvu/response/collection"
+require_relative "pastvu/response/information_response"
+require_relative "pastvu/response/bounds_response"
+require_relative "pastvu/response/photo_collection"
+require_relative "pastvu/response/cluster_collection"
+require_relative "pastvu/response/comment_collection"
+
+require_relative "pastvu/validators/type_check"
+require_relative "pastvu/validators/value_check"
 
 module Pastvu
   METHODS = {
