@@ -14,7 +14,7 @@ RSpec.describe Pastvu::Cluster, :vcr do
       snake_key = instance.send(:snakecase, key)
 
       expect(instance).to respond_to(snake_key)
-      expect(instance.send(snake_key)).to eq(value)
+      expect(instance.public_send(snake_key)).to eq(value)
     end
   end
 

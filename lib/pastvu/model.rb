@@ -3,19 +3,34 @@
 module Pastvu
   class Model
     def initialize(attributes)
-      attributes.each do |key, value|
-        key = snakecase(key)
-        instance_variable_set("@#{key}", value)
-        self.class.send(:attr_accessor, key)
+      @attributes = attributes
+    end
+
+    def method_missing(name, *args)
+      name = name.to_s
+
+      if name.end_with?("=")
+        @attributes[snakecase(name)] = args.first
+      elsif (pair = @attributes.find { |k, _| snakecase(k) == name.delete_suffix("=") })
+        pair[1]
+      else
+        super(name.to_sym, *args)
       end
     end
 
-    def to_hash
-      instance_variables.each_with_object({}) do |var, object|
-        var = var[1..-1]
-        object[camelize(var).to_sym] = method(var).call
+    def respond_to_missing?(name, include_private = false)
+      key = name.to_s.delete_suffix("=")
+
+      @attributes.any? { |k, _| snakecase(k) == key } || super
+    end
+
+    def to_h
+      @attributes.each_with_object({}) do |(key, value), hash|
+        hash[camelize(snakecase(key)).to_sym] = value
       end
     end
+
+    alias_method :to_hash, :to_h
 
     def to_json
       Parser.to_json(to_hash)

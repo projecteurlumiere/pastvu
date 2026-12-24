@@ -3,7 +3,7 @@
 module Pastvu
   class Cluster < Model
     def photo
-      Photo.new @p
+      Photo.new @attributes["p"]
     end
   end
 end

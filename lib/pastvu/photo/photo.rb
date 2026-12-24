@@ -6,11 +6,11 @@ module Pastvu
     # attr_accessor *VALID_ATTRIBUTES
 
     def reload
-      Pastvu.photo @cid
+      Pastvu.photo @attributes["cid"]
     end
 
     def comments
-      Pastvu.comments @cid
+      Pastvu.comments @attributes["cid"]
     end
 
     def download(size, path)
