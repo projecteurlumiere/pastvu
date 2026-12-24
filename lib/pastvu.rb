@@ -35,7 +35,7 @@ module Pastvu
         cid: cid
       }
 
-      ParamsValidator.validate params
+      ParamsValidator.validate! params
 
       InformationResponse.new request(__method__, params)
     end
@@ -48,10 +48,12 @@ module Pastvu
 
     def comments(cid = nil, **params)
       params = {
-        cid: cid
-      }
+        cid:     params[:cid] || cid,
+        type:    params[:type],
+        showDel: params[:showDel] || params[:show_del]
+      }.compact
 
-      ParamsValidator.validate params
+      ParamsValidator.validate! params
 
       CommentCollection.new request(__method__, params)
     end
@@ -70,7 +72,7 @@ module Pastvu
         skip:     params[:skip]
       }.compact
 
-      ParamsValidator.validate params
+      ParamsValidator.validate! params
 
       PhotoCollection.new request(__method__, params), params
     end
@@ -78,18 +80,17 @@ module Pastvu
     alias_method :photo_give_nearest_photos, :nearest_photos
 
     def by_bounds(geometry:, z:, **params)
-      params[:localWork] = true if z >= 17
-
       params = {
         geometry:   geometry.instance_of?(Hash) ? geometry : Parser.to_hash(geometry),
         z:          z,
         isPainting: params[:isPainting] || params[:is_painting],
         year:       params[:year],
         year2:      params[:year2],
-        localWork:  params[:localWork] || params[:local_work]
+        localWork:  params[:localWork] || params[:local_work],
+        startAt:    params[:startAt] || params[:start_at]
       }.compact
 
-      ParamsValidator.validate params
+      ParamsValidator.validate! params
 
       BoundsResponse.new request(__method__, params)
     end

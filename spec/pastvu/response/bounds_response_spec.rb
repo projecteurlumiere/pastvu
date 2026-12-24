@@ -33,7 +33,7 @@ RSpec.describe Pastvu::BoundsResponse do
   end
 
   context "when photos only are present", :vcr do
-    subject(:instance) { Pastvu.by_bounds(geometry: golden_gate_polygon, z: 17) }
+    subject(:instance) { Pastvu.by_bounds(geometry: golden_gate_polygon, z: 17, localWork: true) }
 
     it "returns non-empty PhotoCollection" do
       expect(instance.photos).to be_a Pastvu::PhotoCollection

@@ -3,6 +3,7 @@
 RSpec.describe Pastvu do
   let(:polygon_hash) { JSON.parse('{"type":"Polygon","coordinates":[[[37.29034423828125,55.56902805913944],[37.95501708984375,55.56902805913944],[37.95501708984375,55.92150795277898],[37.29034423828125,55.92150795277898],[37.29034423828125,55.56902805913944]]]}') }
   let(:polygon_json) { polygon_hash.to_json }
+  let(:golden_gate_polygon) { JSON.parse('{"type":"Polygon","coordinates":[[[-122.4798,37.815],[-122.4765,37.815],[-122.4765,37.8215],[-122.4798,37.8215],[-122.4798,37.815]]]}') }
 
   it "has a version number" do
     expect(described_class::VERSION).not_to be nil
@@ -91,6 +92,10 @@ RSpec.describe Pastvu do
       original_res = described_class.comments(5).class
       alias_res = described_class.comment_give_for_obj(5).class
       expect(original_res).to eq(alias_res)
+    end
+
+    it "supports cid passed as keyword argument" do
+      expect(described_class.comments(cid: 23314)).to be_a(Pastvu::CommentCollection)
     end
 
     it "returns json" do
@@ -203,11 +208,11 @@ RSpec.describe Pastvu do
       expect { described_class.by_bounds(geometry: polygon_json, z: 11) }.to raise_error(ArgumentError)
     end
 
-    it "sets localWork parameter if zoom >= 17" do
-      json = JSON.parse(described_class.by_bounds(geometry: polygon_hash, z: 18).to_json)
+    it "passes localWork parameter when given" do
+      json = JSON.parse(described_class.by_bounds(geometry: golden_gate_polygon, z: 17, local_work: true).to_json)
 
       expect(json.keys).to contain_exactly("result", "rid")
-      expect(json["result"]).to include("photos" => be_an(Array), "z" => 18)
+      expect(json["result"]).to include("photos" => be_an(Array), "z" => 17)
     end
   end
 end
