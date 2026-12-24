@@ -45,15 +45,15 @@ module Pastvu
           value = params[k]
 
           passes = if v.instance_of?(Array)
-            call_each(v, value)
-          else
-            case v.arity
-            when 1
-              v.call(value)
-            else
-              v.call(value, params)
-            end
-          end
+                     call_each(v, value)
+                   else
+                     case v.arity
+                     when 1
+                       v.call(value)
+                     else
+                       v.call(value, params)
+                     end
+                   end
 
           next if passes
 
