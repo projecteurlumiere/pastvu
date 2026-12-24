@@ -1,3 +1,12 @@
+## [1.1.0] - 2026-12-24
+- Update API endpoints as per recent PastVu changes - see https://docs.pastvu.com/en/dev/api
+- Update input and output params as per PastVu updates
+- Server-side errors are now reported by the wrapper
+- Overhaul internals: opt for method missing, set new directory structure
+_development-related:_
+- Test with VCR
+- Introduce Rubocop
+
 ## [1.0.3] - 2025-10-22
 - No changes
 
