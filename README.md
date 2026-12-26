@@ -4,6 +4,9 @@ PastVu gem is a Ruby wrapper for [PastVu API](https://docs.pastvu.com/en/dev/api
 
 [PastVu](https://pastvu.com) is an open-source online platform for gathering, geo-tagging, attributing and discussing retro photos. Its [repository](https://github.com/PastVu/pastvu) can be found on GitHub.
 
+New to the gem? Follow the [Quickstart for PastVu 1.1.0](docs/quickstart.md)
+to find nearby photos, download a thumbnail and query a map area.
+
 ## Installation
 
 Install the gem and add to the application's Gemfile by executing:
@@ -82,7 +85,8 @@ photo_collection = Pastvu.nearest_photos(
 new_photo_collection = photo_collection.next
 
 # The previous limit (12 in the case above or 30 if no limit was specified) defines how many photos the new collection gets
-# It is possible to set a new limit in the argument (no more than 30!):
+# In 1.1.0, next(5) advances the offset by 5 and keeps the original limit.
+# Use next without an argument to advance by a full page.
 new_photo_collection = photo_collection.next(5)
 ```
 
